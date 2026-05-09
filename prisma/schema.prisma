@@ -1,0 +1,41 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  SUPER_ADMIN
+  ADMIN
+  USER
+}
+
+enum Status {
+  PENDING
+  APPROVED
+  BANNED
+}
+
+model User {
+  id           Int        @id @default(autoincrement())
+  email        String     @unique
+  password     String
+  name         String
+  role         Role       @default(USER)
+  status       Status     @default(PENDING)
+  
+  adminId      Int?
+  admin        User?      @relation("AdminToUser", fields: [adminId], references: [id])
+  managedUsers User[]     @relation("AdminToUser")
+  wooOrders    WooOrder[]
+}
+
+model WooOrder {
+  id        Int      @id @default(autoincrement())
+  orderId   String   @unique
+  data      Json
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id])
+}
